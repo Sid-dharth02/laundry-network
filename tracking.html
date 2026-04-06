@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track Order — Laundry Connect</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+.tracking-layout { display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start; }
+@media(max-width:900px) { .tracking-layout{grid-template-columns:1fr} }
+
+/* Stepper */
+.stepper {
+  display:flex;flex-direction:column;gap:0;
+  padding:8px 0;
+}
+.step {
+  display:flex;gap:16px;align-items:flex-start;
+  position:relative;padding-bottom:36px;
+}
+.step:last-child { padding-bottom:0; }
+.step:last-child .step-line { display:none; }
+.step-left { display:flex;flex-direction:column;align-items:center;flex-shrink:0; }
+.step-icon {
+  width:52px;height:52px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;
+  border:2px solid var(--border);
+  background:var(--surface);
+  transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  position:relative;z-index:1;
+}
+.step-icon.done {
+  border-color:var(--green);
+  background:rgba(16,185,129,0.15);
+  box-shadow:0 0 20px rgba(16,185,129,0.3);
+  animation:step-bounce 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+.step-icon.current {
+  border-color:var(--blue);
+  background:rgba(79,142,247,0.15);
+  box-shadow:0 0 20px rgba(79,142,247,0.4);
+  animation:step-pulse 2s ease-in-out infinite;
+}
+@keyframes step-bounce { 0%{transform:scale(0.7)} 70%{transform:scale(1.1)} 100%{transform:scale(1)} }
+@keyframes step-pulse { 0%,100%{box-shadow:0 0 20px rgba(79,142,247,0.4)} 50%{box-shadow:0 0 40px rgba(79,142,247,0.7)} }
+
+.step-line {
+  width:2px;flex:1;min-height:28px;
+  background:var(--border);
+  margin:4px 0;
+  position:relative;overflow:hidden;
+}
+.step-line::after {
+  content:'';position:absolute;top:0;left:0;right:0;
+  height:0%;background:linear-gradient(to bottom,var(--green),var(--blue));
+  transition:height 1s ease;
+}
+.step-line.filled::after { height:100%; }
+
+.step-content { flex:1;padding-top:12px; }
+.step-label {
+  font-size:16px;font-weight:700;margin-bottom:4px;letter-spacing:-0.2px;
+  transition:color 0.3s;
+}
+.step.done .step-label  { color:var(--green); }
+.step.current .step-label { color:var(--blue); }
+.step.waiting .step-label { color:var(--txt3); }
+.step-desc { font-size:13px;color:var(--txt2);line-height:1.5;margin-bottom:4px; }
+.step-time { font-size:11px;color:var(--txt3);font-family:var(--mono);display:flex;align-items:center;gap:5px; }
+.step-time i { font-size:10px; }
+
+/* Check mark for done */
+.check-overlay {
+  position:absolute;top:-4px;right:-4px;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--green);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:#fff;font-weight:700;
+  opacity:0;transform:scale(0);transition:all 0.3s;
+}
+.step-icon.done .check-overlay { opacity:1;transform:scale(1); }
+
+/* Progress bar */
+.overall-progress { margin-bottom:28px; }
+.progress-header { display:flex;justify-content:space-between;align-items:center;margin-bottom:8px; }
+.progress-label { font-size:13px;font-weight:600;color:var(--txt2); }
+.progress-pct {
+  font-size:15px;font-weight:800;
+  background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.progress-track { height:8px;background:var(--border);border-radius:4px;overflow:hidden; }
+.progress-fill {
+  height:100%;border-radius:4px;
+  background:linear-gradient(90deg,var(--blue),var(--purple),var(--cyan));
+  background-size:200% 100%;
+  transition:width 1s ease;
+  animation:progress-shimmer 2s linear infinite;
+}
+@keyframes progress-shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* Info card */
+.info-card {
+  background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-xl);
+  padding:24px;position:sticky;top:88px;
+}
+.info-row { display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border); }
+.info-row:last-of-type { border-bottom:none; }
+.info-key { font-size:12px;color:var(--txt3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px; }
+.info-val { font-size:13px;font-weight:600;text-align:right;max-width:60%; }
+.delivery-estimate {
+  background:linear-gradient(135deg,rgba(16,185,129,0.1),rgba(79,142,247,0.1));
+  border:1px solid rgba(16,185,129,0.2);
+  border-radius:var(--r-md);padding:16px;margin-bottom:16px;text-align:center;
+}
+.delivery-time {
+  font-size:26px;font-weight:800;letter-spacing:-0.5px;
+  background:linear-gradient(135deg,var(--green),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.delivery-label { font-size:12px;color:var(--txt2);margin-top:2px; }
+
+/* Search bar for order ID */
+.order-search { display:flex;gap:10px;margin-bottom:24px; }
+.order-search input { flex:1; }
+.order-chip { display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px; }
+.order-option {
+  padding:7px 16px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);font-size:12px;font-weight:700;color:var(--txt2);
+  cursor:pointer;transition:all 0.2s;font-family:var(--mono);
+}
+.order-option:hover,.order-option.active {
+  border-color:var(--blue);color:var(--blue);background:rgba(79,142,247,0.1);
+}
+</style>
+</head>
+<body>
+
+<div class="bg-scene">
+  <div class="bg-orb o1" style="background:var(--cyan)"></div>
+  <div class="bg-orb o2" style="background:var(--blue)"></div>
+  <div class="bg-grid"></div>
+</div>
+
+<nav class="navbar" id="mainNav">
+  <a href="index.html" class="nav-brand"><span class="icon">🫧</span>Laundry Connect</a>
+  <div class="nav-links">
+    <a href="index.html" data-page="index.html">Home</a>
+    <a href="customer.html" data-page="customer.html">Dashboard</a>
+    <a href="booking.html" data-page="booking.html">Book Pickup</a>
+    <a href="tracking.html" data-page="tracking.html" class="active">Track Order</a>
+    <a href="#" onclick="Auth.logout();return false;" style="color:var(--red)">Logout</a>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-user">
+      <div class="nav-avatar" id="navAvatar">R</div>
+      <span id="navUserName">User</span>
+    </div>
+    <button class="nav-hamburger" id="navBurger"><i class="fa fa-bars"></i></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a><a href="customer.html">Dashboard</a>
+  <a href="booking.html">Book Pickup</a><a href="tracking.html">Track Order</a>
+  <a href="#" onclick="Auth.logout();return false;" style="color:var(--red)">Logout</a>
+</div>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <div class="page-eyebrow">Live Tracking</div>
+    <h1 class="page-title">Track Your <span class="grad">Order</span></h1>
+    <p class="page-desc">Real-time updates on your laundry order status.</p>
+  </div>
+
+  <!-- Order search -->
+  <div class="order-search animate-up">
+    <input class="form-input" type="text" id="orderIdInput" placeholder="Enter Order ID (e.g. LC-2841)" value="LC-2841">
+    <button class="btn btn-primary" onclick="loadOrder()"><i class="fa fa-search"></i> Track</button>
+  </div>
+  <div class="order-chip animate-up delay-1">
+    <div class="order-option active" onclick="loadByStatus('picked',this)">LC-2841</div>
+    <div class="order-option" onclick="loadByStatus('accepted',this)">LC-2843</div>
+    <div class="order-option" onclick="loadByStatus('washing',this)">LC-2845</div>
+    <div class="order-option" onclick="loadByStatus('delivered',this)">LC-2846</div>
+  </div>
+
+  <div class="tracking-layout" id="trackingContent">
+    <!-- Left: stepper -->
+    <div class="card animate-up delay-2">
+      <!-- Overall progress -->
+      <div class="overall-progress">
+        <div class="progress-header">
+          <span class="progress-label">Overall Progress</span>
+          <span class="progress-pct" id="progressPct">60%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width:60%"></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="stepper" id="stepper">
+        <!-- rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Right: info -->
+    <div class="animate-up delay-3">
+      <div class="info-card">
+        <div class="delivery-estimate">
+          <div class="delivery-time" id="deliveryTime">~2-3 hrs</div>
+          <div class="delivery-label">Estimated delivery</div>
+        </div>
+
+        <div class="info-row">
+          <span class="info-key">Order ID</span>
+          <span class="info-val" style="font-family:var(--mono);color:var(--blue)" id="infoOrderId">LC-2841</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Laundry</span>
+          <span class="info-val" id="infoLaundry">SparkWash Pro</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Current Status</span>
+          <span class="info-val" id="infoStatus"><span class="badge badge-blue">Picked Up</span></span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Clothes</span>
+          <span class="info-val">Casuals + Formals (3.5 kg)</span>
+        </div>
+        <div class="info-row" style="border-bottom:none">
+          <span class="info-key">Placed</span>
+          <span class="info-val">Today, 1:45 PM</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <button class="btn btn-outline btn-full btn-sm" style="margin-bottom:8px">
+          <i class="fa fa-phone"></i> Call Laundry
+        </button>
+        <button class="btn btn-outline btn-full btn-sm">
+          <i class="fa fa-comment"></i> Send Message
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+const user = Auth.requireRole('customer');
+if (user) initNavbar();
+
+const statusOrder = ['pending','accepted','picked','washing','delivered'];
+const statusPct = { pending:20, accepted:40, picked:60, washing:80, delivered:100 };
+const statusBadge = {
+  pending:  '<span class="badge badge-amber">Pending</span>',
+  accepted: '<span class="badge badge-blue">Accepted</span>',
+  picked:   '<span class="badge badge-pur">Picked Up</span>',
+  washing:  '<span class="badge badge-cyan">Washing</span>',
+  delivered:'<span class="badge badge-green">Delivered</span>',
+};
+const deliveryETA = {
+  pending:'~4-5 hrs', accepted:'~3-4 hrs', picked:'~2-3 hrs', washing:'~1-2 hrs', delivered:'Delivered!'
+};
+
+let currentStatus = 'picked';
+
+function renderStepper(status) {
+  const steps = DummyData.tracking.steps;
+  const currentIdx = statusOrder.indexOf(status);
+
+  document.getElementById('stepper').innerHTML = steps.map((step, i) => {
+    const isDone    = i < currentIdx;
+    const isCurrent = i === currentIdx;
+    const isWaiting = i > currentIdx;
+    const stateClass = isDone ? 'done' : isCurrent ? 'current' : 'waiting';
+    const lineClass  = isDone ? 'filled' : '';
+
+    return `
+      <div class="step ${stateClass}">
+        <div class="step-left">
+          <div class="step-icon ${stateClass}">
+            ${step.icon}
+            <span class="check-overlay">✓</span>
+          </div>
+          <div class="step-line ${lineClass}"></div>
+        </div>
+        <div class="step-content">
+          <div class="step-label">${step.label}</div>
+          <div class="step-desc">${step.desc}</div>
+          <div class="step-time">
+            <i class="fa fa-clock"></i>
+            ${isDone || isCurrent ? step.time : 'Waiting...'}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Update progress
+  const pct = statusPct[status];
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('infoStatus').innerHTML = statusBadge[status];
+  document.getElementById('deliveryTime').textContent = deliveryETA[status];
+}
+
+function loadByStatus(status, el) {
+  currentStatus = status;
+  document.querySelectorAll('.order-option').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+  const map = { picked:'LC-2841', accepted:'LC-2843', washing:'LC-2845', delivered:'LC-2846' };
+  document.getElementById('orderIdInput').value = map[status] || 'LC-2841';
+  document.getElementById('infoOrderId').textContent = map[status] || 'LC-2841';
+  renderStepper(status);
+  Toast.show(`Loaded order tracking for ${map[status]}`, 'info', 2000);
+}
+
+function loadOrder() {
+  const id = document.getElementById('orderIdInput').value.trim();
+  if (!id.startsWith('LC-')) { Toast.show('Enter a valid order ID (e.g. LC-2841)', 'error'); return; }
+  Toast.show(`Order ${id} found! Showing tracking status.`, 'success', 2500);
+}
+
+// Initial render
+renderStepper(currentStatus);
+</script>
+</body>
+</html>

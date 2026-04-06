@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Pickup — Laundry Connect</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+.booking-layout { display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start; }
+@media(max-width:900px) { .booking-layout{grid-template-columns:1fr} }
+
+.form-section-title {
+  font-size:13px;font-weight:700;color:var(--blue);letter-spacing:1px;text-transform:uppercase;
+  margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+}
+.form-section-title i { font-size:14px; }
+
+.time-slots { display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:6px; }
+.time-slot {
+  padding:10px 8px;border-radius:var(--r-sm);border:1px solid var(--border);
+  background:var(--surface);text-align:center;cursor:pointer;
+  font-size:12px;font-weight:600;color:var(--txt2);transition:all 0.2s;
+}
+.time-slot:hover { border-color:var(--border2);color:var(--txt); }
+.time-slot.selected { border-color:var(--blue);background:rgba(79,142,247,0.12);color:var(--blue); }
+.time-slot.disabled { opacity:0.4;cursor:not-allowed; }
+
+.clothes-checkboxes { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px; }
+.clothes-item {
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;border-radius:var(--r-sm);border:1px solid var(--border);
+  background:var(--surface);cursor:pointer;transition:all 0.2s;
+}
+.clothes-item:hover { border-color:var(--border2); }
+.clothes-item.checked { border-color:var(--purple);background:rgba(139,92,246,0.1); }
+.clothes-item input { display:none; }
+.clothes-icon { font-size:18px; }
+.clothes-label { font-size:13px;font-weight:600;color:var(--txt2);line-height:1.2; }
+.clothes-item.checked .clothes-label { color:var(--purple); }
+
+/* Summary card */
+.summary-card {
+  background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-xl);
+  padding:28px;position:sticky;top:88px;
+}
+.summary-title { font-size:16px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px; }
+.summary-line {
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;
+}
+.summary-line:last-of-type { border-bottom:none; }
+.summary-line .key { color:var(--txt2); }
+.summary-line .val { font-weight:600; }
+.summary-total {
+  background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  font-size:20px;font-weight:800;
+}
+.laundry-select-card {
+  display:flex;align-items:center;gap:12px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:12px 16px;cursor:pointer;transition:all 0.2s;margin-bottom:8px;
+}
+.laundry-select-card:hover,.laundry-select-card.selected {
+  border-color:var(--blue);background:rgba(79,142,247,0.08);
+}
+.laundry-select-card .ls-icon { width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px; }
+.laundry-select-card .ls-name { font-size:14px;font-weight:600; }
+.laundry-select-card .ls-detail { font-size:11px;color:var(--txt2); }
+.laundry-select-card.selected .ls-name { color:var(--blue); }
+.check-mark { margin-left:auto;color:var(--blue);font-size:16px;opacity:0; }
+.laundry-select-card.selected .check-mark { opacity:1; }
+
+.weight-slider { width:100%;margin:8px 0;accent-color:var(--blue); }
+.weight-display {
+  text-align:center;font-size:28px;font-weight:800;
+  background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.special-field {
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:12px 16px;resize:vertical;min-height:80px;font-family:var(--font);font-size:13px;color:var(--txt);width:100%;outline:none;transition:border-color 0.2s;
+}
+.special-field:focus { border-color:var(--blue); }
+.special-field::placeholder { color:var(--txt3); }
+</style>
+</head>
+<body>
+
+<div class="bg-scene">
+  <div class="bg-orb o1" style="background:var(--purple)"></div>
+  <div class="bg-orb o2"></div>
+  <div class="bg-grid"></div>
+</div>
+
+<nav class="navbar" id="mainNav">
+  <a href="index.html" class="nav-brand"><span class="icon">🫧</span>Laundry Connect</a>
+  <div class="nav-links">
+    <a href="index.html" data-page="index.html">Home</a>
+    <a href="customer.html" data-page="customer.html">Dashboard</a>
+    <a href="booking.html" data-page="booking.html" class="active">Book Pickup</a>
+    <a href="tracking.html" data-page="tracking.html">Track Order</a>
+    <a href="#" onclick="Auth.logout();return false;" style="color:var(--red)">Logout</a>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-user">
+      <div class="nav-avatar" id="navAvatar">R</div>
+      <span id="navUserName">User</span>
+    </div>
+    <button class="nav-hamburger" id="navBurger"><i class="fa fa-bars"></i></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a><a href="customer.html">Dashboard</a>
+  <a href="booking.html">Book Pickup</a><a href="tracking.html">Track Order</a>
+  <a href="#" onclick="Auth.logout();return false;" style="color:var(--red)">Logout</a>
+</div>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <div class="page-eyebrow">New Booking</div>
+    <h1 class="page-title">Book a <span class="grad">Pickup</span></h1>
+    <p class="page-desc">Schedule a convenient pickup time and let us handle the rest.</p>
+  </div>
+
+  <div class="booking-layout">
+    <!-- Main form -->
+    <div style="display:flex;flex-direction:column;gap:20px">
+
+      <!-- Step 1: Choose Laundry -->
+      <div class="card animate-up">
+        <div class="form-section-title"><i class="fa fa-store"></i> 1. Choose Laundry Service</div>
+        <div id="laundryList">
+          <!-- rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Step 2: Address -->
+      <div class="card animate-up delay-1">
+        <div class="form-section-title"><i class="fa fa-map-marker-alt"></i> 2. Pickup Address</div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label class="form-label">House / Flat No. & Street</label>
+          <div style="position:relative">
+            <input class="form-input" type="text" id="address" placeholder="e.g. 42 MG Road, Bengaluru" style="padding-left:44px">
+            <i class="fa fa-home" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--txt3)"></i>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label">Pincode</label>
+            <input class="form-input" type="text" id="pincode" placeholder="560001">
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label">Landmark</label>
+            <input class="form-input" type="text" id="landmark" placeholder="Near Metro Station">
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Clothes -->
+      <div class="card animate-up delay-2">
+        <div class="form-section-title"><i class="fa fa-tshirt"></i> 3. Clothes Type</div>
+        <div class="clothes-checkboxes">
+          <div class="clothes-item" onclick="toggleClothes(this,'casuals')">
+            <span class="clothes-icon">👕</span><span class="clothes-label">Casuals</span>
+          </div>
+          <div class="clothes-item" onclick="toggleClothes(this,'formals')">
+            <span class="clothes-icon">👔</span><span class="clothes-label">Formals</span>
+          </div>
+          <div class="clothes-item" onclick="toggleClothes(this,'woolens')">
+            <span class="clothes-icon">🧥</span><span class="clothes-label">Woolens</span>
+          </div>
+          <div class="clothes-item" onclick="toggleClothes(this,'delicates')">
+            <span class="clothes-icon">🩱</span><span class="clothes-label">Delicates</span>
+          </div>
+          <div class="clothes-item" onclick="toggleClothes(this,'bedsheets')">
+            <span class="clothes-icon">🛏️</span><span class="clothes-label">Bedsheets</span>
+          </div>
+          <div class="clothes-item" onclick="toggleClothes(this,'drycl')">
+            <span class="clothes-icon">🥼</span><span class="clothes-label">Dry Clean</span>
+          </div>
+        </div>
+
+        <div style="margin-top:20px">
+          <label class="form-label">Estimated Weight</label>
+          <div class="weight-display" id="weightDisplay">3.0 kg</div>
+          <input type="range" class="weight-slider" id="weightSlider" min="1" max="15" step="0.5" value="3" oninput="updateWeight(this.value)">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--txt3)"><span>1 kg</span><span>15 kg</span></div>
+        </div>
+      </div>
+
+      <!-- Step 4: Pickup Time -->
+      <div class="card animate-up delay-3">
+        <div class="form-section-title"><i class="fa fa-calendar"></i> 4. Pickup Date & Time</div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label class="form-label">Pickup Date</label>
+          <input class="form-input" type="date" id="pickupDate">
+        </div>
+        <label class="form-label mb-8">Time Slot</label>
+        <div class="time-slots" id="timeSlots">
+          <div class="time-slot selected" onclick="selectTime(this,'9:00 AM')">9:00 AM</div>
+          <div class="time-slot" onclick="selectTime(this,'10:00 AM')">10:00 AM</div>
+          <div class="time-slot" onclick="selectTime(this,'11:00 AM')">11:00 AM</div>
+          <div class="time-slot" onclick="selectTime(this,'12:00 PM')">12:00 PM</div>
+          <div class="time-slot disabled">1:00 PM</div>
+          <div class="time-slot" onclick="selectTime(this,'2:00 PM')">2:00 PM</div>
+          <div class="time-slot" onclick="selectTime(this,'3:00 PM')">3:00 PM</div>
+          <div class="time-slot" onclick="selectTime(this,'4:00 PM')">4:00 PM</div>
+          <div class="time-slot" onclick="selectTime(this,'5:00 PM')">5:00 PM</div>
+          <div class="time-slot" onclick="selectTime(this,'6:00 PM')">6:00 PM</div>
+        </div>
+      </div>
+
+      <!-- Step 5: Special instructions -->
+      <div class="card animate-up delay-4">
+        <div class="form-section-title"><i class="fa fa-sticky-note"></i> 5. Special Instructions <span style="font-size:11px;color:var(--txt3);text-transform:none;letter-spacing:0;font-weight:400">(optional)</span></div>
+        <textarea class="special-field" id="instructions" placeholder="e.g. Handle delicates with care, use fragrance-free detergent, leave at door..."></textarea>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="animate-up delay-2">
+      <div class="summary-card">
+        <div class="summary-title"><i class="fa fa-receipt" style="color:var(--blue)"></i> Order Summary</div>
+
+        <div class="summary-line">
+          <span class="key">Laundry</span>
+          <span class="val" id="sumLaundry">—</span>
+        </div>
+        <div class="summary-line">
+          <span class="key">Pickup</span>
+          <span class="val" id="sumDate">Not selected</span>
+        </div>
+        <div class="summary-line">
+          <span class="key">Time Slot</span>
+          <span class="val" id="sumTime">9:00 AM</span>
+        </div>
+        <div class="summary-line">
+          <span class="key">Clothes</span>
+          <span class="val" id="sumClothes">None selected</span>
+        </div>
+        <div class="summary-line">
+          <span class="key">Weight</span>
+          <span class="val" id="sumWeight">3.0 kg</span>
+        </div>
+        <div class="summary-line">
+          <span class="key">Rate</span>
+          <span class="val" id="sumRate">₹60/kg</span>
+        </div>
+        <div class="divider"></div>
+        <div class="summary-line" style="border-bottom:none">
+          <span class="key fw-700">Estimated Total</span>
+          <span class="summary-total" id="sumTotal">₹180</span>
+        </div>
+
+        <button class="btn btn-primary btn-full btn-lg mt-24 btn-glow-pulse" onclick="confirmBooking()" id="confirmBtn">
+          <i class="fa fa-check-circle"></i> Confirm Booking
+        </button>
+
+        <div style="margin-top:16px;font-size:11px;color:var(--txt3);text-align:center;line-height:1.6">
+          <i class="fa fa-shield-alt" style="color:var(--green)"></i> 
+          Secure booking · Free cancellation within 30 min
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+const user = Auth.requireRole('customer');
+if (user) initNavbar();
+
+// Set min date to today
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('pickupDate').min = today;
+document.getElementById('pickupDate').value = today;
+document.getElementById('sumDate').textContent = new Date().toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'});
+
+// Render laundry list
+const laundryList = document.getElementById('laundryList');
+let selectedLaundry = DummyData.laundries[0];
+const icons = ['🫧','✨','🌊','🌿','💫','⚡'];
+
+function renderLaundries() {
+  laundryList.innerHTML = DummyData.laundries.filter(l => l.open).map((l, i) => `
+    <div class="laundry-select-card ${i===0?'selected':''}" onclick="selectLaundry(${l.id}, this, '${l.name}', '${l.price}', '${l.color}')">
+      <div class="ls-icon" style="background:${l.color}22">${icons[i]}</div>
+      <div>
+        <div class="ls-name">${l.name}</div>
+        <div class="ls-detail"><i class="fa fa-map-marker-alt"></i> ${l.distance} · ${l.price}</div>
+      </div>
+      <i class="fa fa-check-circle check-mark"></i>
+    </div>
+  `).join('');
+  updateSummary();
+}
+
+function selectLaundry(id, el, name, price, color) {
+  document.querySelectorAll('.laundry-select-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedLaundry = DummyData.laundries.find(l => l.id === id);
+  updateSummary();
+}
+
+// Clothes selection
+let selectedClothes = new Set();
+function toggleClothes(el, type) {
+  el.classList.toggle('checked');
+  if (el.classList.contains('checked')) selectedClothes.add(type);
+  else selectedClothes.delete(type);
+  updateSummary();
+}
+
+// Time selection
+let selectedTime = '9:00 AM';
+function selectTime(el, time) {
+  if (el.classList.contains('disabled')) return;
+  document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedTime = time;
+  document.getElementById('sumTime').textContent = time;
+}
+
+// Weight
+function updateWeight(v) {
+  document.getElementById('weightDisplay').textContent = parseFloat(v).toFixed(1) + ' kg';
+  document.getElementById('sumWeight').textContent = parseFloat(v).toFixed(1) + ' kg';
+  updateSummary();
+}
+
+// Date change
+document.getElementById('pickupDate').addEventListener('change', function() {
+  const d = new Date(this.value);
+  document.getElementById('sumDate').textContent = d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+});
+
+function updateSummary() {
+  const name = selectedLaundry?.name || '—';
+  const rate = parseInt(selectedLaundry?.price || '60');
+  const weight = parseFloat(document.getElementById('weightSlider').value);
+  const total = Math.round(rate * weight);
+  const clothesList = [...selectedClothes].map(c => c.charAt(0).toUpperCase()+c.slice(1)).join(', ') || 'None selected';
+
+  document.getElementById('sumLaundry').textContent = name;
+  document.getElementById('sumClothes').textContent = clothesList;
+  document.getElementById('sumRate').textContent = `₹${rate}/kg`;
+  document.getElementById('sumTotal').textContent = `₹${total}`;
+}
+
+function confirmBooking() {
+  const address = document.getElementById('address').value.trim();
+  if (!address) { Toast.show('Please enter your pickup address.', 'error'); return; }
+  if (!selectedLaundry) { Toast.show('Please select a laundry service.', 'error'); return; }
+  if (selectedClothes.size === 0) { Toast.show('Please select at least one clothes type.', 'error'); return; }
+
+  Loader.show('Placing your order...');
+  setTimeout(() => {
+    Loader.hide();
+    Modal.show({
+      icon: '🎉',
+      title: 'Booking Confirmed!',
+      desc: `Your pickup is scheduled at ${selectedTime}. ${selectedLaundry.name} will be at your door shortly. Order ID: LC-${Math.floor(2800 + Math.random()*200)}`,
+      btnText: 'Track My Order',
+      onClose: () => window.location.href = 'tracking.html'
+    });
+  }, 2000);
+}
+
+renderLaundries();
+</script>
+</body>
+</html>

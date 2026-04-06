@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Dashboard — Laundry Connect</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* Map placeholder */
+.map-placeholder {
+  width:100%;height:260px;border-radius:var(--r-lg);
+  background:var(--bg3);border:1px solid var(--border);
+  position:relative;overflow:hidden;margin-bottom:28px;
+}
+.map-grid {
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(79,142,247,0.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(79,142,247,0.06) 1px,transparent 1px);
+  background-size:32px 32px;
+}
+.map-roads {
+  position:absolute;inset:0;
+  background:
+    linear-gradient(rgba(79,142,247,0.12) 0,rgba(79,142,247,0.12) 2px,transparent 2px) 0 40% / 100% auto,
+    linear-gradient(rgba(79,142,247,0.12) 0,rgba(79,142,247,0.12) 2px,transparent 2px) 0 65% / 100% auto,
+    linear-gradient(90deg,rgba(79,142,247,0.12) 0,rgba(79,142,247,0.12) 2px,transparent 2px) 30% 0 / auto 100%,
+    linear-gradient(90deg,rgba(79,142,247,0.12) 0,rgba(79,142,247,0.12) 2px,transparent 2px) 70% 0 / auto 100%;
+}
+.map-you {
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2;
+}
+.map-pulse {
+  width:18px;height:18px;border-radius:50%;background:var(--blue);
+  box-shadow:0 0 0 0 rgba(79,142,247,0.7);
+  animation:map-pulse 2s ease-in-out infinite;
+}
+@keyframes map-pulse {
+  0%  { box-shadow:0 0 0 0 rgba(79,142,247,0.7); }
+  70% { box-shadow:0 0 0 16px rgba(79,142,247,0); }
+  100%{ box-shadow:0 0 0 0 rgba(79,142,247,0); }
+}
+.map-you-label { font-size:11px;font-weight:700;color:var(--blue);background:rgba(4,4,15,0.8);padding:2px 8px;border-radius:4px; }
+.map-pin {
+  position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer;
+  transition:transform 0.2s;z-index:1;
+}
+.map-pin:hover { transform:scale(1.2) translateY(-3px); }
+.pin-dot { width:12px;height:12px;border-radius:50%;border:2px solid rgba(4,4,15,0.8); }
+.pin-label { font-size:9px;font-weight:700;background:rgba(4,4,15,0.85);padding:2px 6px;border-radius:3px;white-space:nowrap;margin-top:2px; }
+.map-legend {
+  position:absolute;bottom:12px;right:12px;
+  background:rgba(13,13,34,0.85);backdrop-filter:blur(12px);
+  border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:10px 14px;font-size:11px;color:var(--txt2);
+  display:flex;flex-direction:column;gap:6px;
+}
+.map-legend-item { display:flex;align-items:center;gap:6px; }
+.legend-dot { width:8px;height:8px;border-radius:50%; }
+
+/* Search & filter */
+.search-bar {
+  display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;
+}
+.search-input-wrap {
+  flex:1;min-width:200px;position:relative;
+}
+.search-input-wrap i {
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--txt3);font-size:15px;
+}
+.search-input-wrap input { padding-left:42px; }
+.filter-chips { display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px; }
+.filter-chip {
+  padding:6px 14px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);font-size:12px;font-weight:600;color:var(--txt2);
+  cursor:pointer;transition:all 0.2s;
+}
+.filter-chip:hover,.filter-chip.active {
+  border-color:var(--blue);color:var(--blue);background:rgba(79,142,247,0.1);
+}
+
+/* Laundry cards */
+.laundry-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px; }
+.laundry-card {
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  overflow:hidden;transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  animation:slide-up 0.5s ease both;
+}
+.laundry-card:hover {
+  border-color:var(--border2);transform:translateY(-4px);
+  box-shadow:0 16px 48px rgba(0,0,0,0.4);
+}
+.card-top {
+  padding:20px 20px 0;
+  display:flex;align-items:flex-start;justify-content:space-between;
+}
+.card-icon-wrap {
+  width:52px;height:52px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+  position:relative;
+}
+.card-icon-wrap::after {
+  content:'';position:absolute;inset:0;border-radius:14px;
+  background:inherit;filter:blur(12px);opacity:0.4;z-index:-1;
+}
+.card-status { display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600; }
+.status-dot { width:8px;height:8px;border-radius:50%; }
+.card-body { padding:16px 20px; }
+.card-name { font-size:17px;font-weight:700;margin-bottom:4px;letter-spacing:-0.3px; }
+.card-meta { display:flex;align-items:center;gap:12px;font-size:12px;color:var(--txt2);margin-bottom:10px; }
+.card-meta span { display:flex;align-items:center;gap:4px; }
+.card-rating { display:flex;align-items:center;gap:5px;margin-bottom:10px; }
+.rating-num { font-size:14px;font-weight:700; }
+.rating-count { font-size:12px;color:var(--txt3); }
+.card-tags { display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px; }
+.tag {
+  padding:3px 9px;border-radius:999px;font-size:10px;font-weight:700;
+  background:var(--surface2);border:1px solid var(--border);color:var(--txt2);
+}
+.card-footer { padding:0 20px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px; }
+.card-price { font-size:17px;font-weight:800; }
+.card-price span { font-size:12px;color:var(--txt2);font-weight:400; }
+
+/* Quick order banner */
+.quick-banner {
+  background:linear-gradient(135deg,rgba(79,142,247,0.12),rgba(139,92,246,0.12));
+  border:1px solid rgba(79,142,247,0.2);
+  border-radius:var(--r-lg);padding:24px 28px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;
+  margin-bottom:28px;
+}
+.quick-banner h3 { font-size:18px;font-weight:700;margin-bottom:4px; }
+.quick-banner p { font-size:14px;color:var(--txt2); }
+</style>
+</head>
+<body>
+
+<div class="bg-scene">
+  <div class="bg-orb o1"></div>
+  <div class="bg-orb o2"></div>
+  <div class="bg-grid"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="mainNav">
+  <a href="index.html" class="nav-brand"><span class="icon">🫧</span>Laundry Connect</a>
+  <div class="nav-links">
+    <a href="index.html" data-page="index.html">Home</a>
+    <a href="customer.html" data-page="customer.html" class="active">Dashboard</a>
+    <a href="booking.html" data-page="booking.html">Book Pickup</a>
+    <a href="tracking.html" data-page="tracking.html">Track Order</a>
+    <a href="#" onclick="Auth.logout();return false;" style="color:var(--red)">Logout</a>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-user">
+      <div class="nav-avatar" id="navAvatar">R</div>
+      <span id="navUserName">User</span>
+    </div>
+    <button class="nav-hamburger" id="navBurger"><i class="fa fa-bars"></i></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="customer.html">Dashboard</a>
+  <a href="booking.html">Book Pickup</a>
+  <a href="tracking.html">Track Order</a>
+  <a href="#" onclick="Auth.logout();return false;" style="color:var(--red)">Logout</a>
+</div>
+
+<div class="page-wrap">
+  <!-- Header -->
+  <div class="page-header flex items-center justify-between" style="flex-wrap:wrap;gap:12px">
+    <div>
+      <div class="page-eyebrow">Customer Dashboard</div>
+      <h1 class="page-title">Nearby <span class="grad">Laundries</span></h1>
+      <p class="page-desc">Find and book premium laundry services near you.</p>
+    </div>
+    <a href="booking.html" class="btn btn-primary">
+      <i class="fa fa-plus"></i> New Booking
+    </a>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-grid animate-up">
+    <div class="stat-box">
+      <div class="stat-num" id="statNearby">6</div>
+      <div class="stat-label">Nearby Services</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">4.7</div>
+      <div class="stat-label">Avg Rating</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">0.4</div>
+      <div class="stat-label">Closest (km)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">₹45</div>
+      <div class="stat-label">Starting Price</div>
+    </div>
+  </div>
+
+  <!-- Quick banner -->
+  <div class="quick-banner animate-up delay-1">
+    <div>
+      <h3>📦 Your order is on the way!</h3>
+      <p>Order <strong style="color:var(--blue)">LC-2841</strong> is currently being picked up. Track it in real-time.</p>
+    </div>
+    <a href="tracking.html" class="btn btn-primary btn-sm"><i class="fa fa-map-marker-alt"></i> Track Now</a>
+  </div>
+
+  <!-- Map -->
+  <div class="map-placeholder animate-up delay-2">
+    <div class="map-grid"></div>
+    <div class="map-roads"></div>
+    <!-- You marker -->
+    <div class="map-you">
+      <div class="map-pulse"></div>
+      <div class="map-you-label">You</div>
+    </div>
+    <!-- Laundry pins -->
+    <div class="map-pin" style="top:28%;left:38%" title="SparkWash Pro">
+      <div class="pin-dot" style="background:#4f8ef7"></div>
+      <div class="pin-label" style="color:#4f8ef7">SparkWash</div>
+    </div>
+    <div class="map-pin" style="top:55%;left:62%" title="FreshPress Studio">
+      <div class="pin-dot" style="background:#8b5cf6"></div>
+      <div class="pin-label" style="color:#8b5cf6">FreshPress</div>
+    </div>
+    <div class="map-pin" style="top:70%;left:30%" title="CleanCycle Hub">
+      <div class="pin-dot" style="background:#06b6d4"></div>
+      <div class="pin-label" style="color:#06b6d4">CleanCycle</div>
+    </div>
+    <div class="map-pin" style="top:20%;left:70%" title="BrightSpin">
+      <div class="pin-dot" style="background:#ec4899"></div>
+      <div class="pin-label" style="color:#ec4899">BrightSpin</div>
+    </div>
+    <div class="map-pin" style="top:80%;left:75%" title="WhiteWave">
+      <div class="pin-dot" style="background:#10b981"></div>
+      <div class="pin-label" style="color:#10b981">WhiteWave</div>
+    </div>
+    <div class="map-legend">
+      <div class="map-legend-item"><div class="legend-dot" style="background:var(--blue)"></div> Open now</div>
+      <div class="map-legend-item"><div class="legend-dot" style="background:var(--txt3)"></div> Closed</div>
+    </div>
+  </div>
+
+  <!-- Search & filter -->
+  <div class="search-bar animate-up delay-2">
+    <div class="search-input-wrap">
+      <i class="fa fa-search"></i>
+      <input class="form-input" type="text" id="searchInput" placeholder="Search laundry services..." oninput="filterCards()">
+    </div>
+    <select class="form-input" style="width:auto;min-width:150px" onchange="filterCards()" id="sortSelect">
+      <option value="distance">Sort: Nearest</option>
+      <option value="rating">Sort: Top Rated</option>
+      <option value="price">Sort: Cheapest</option>
+    </select>
+  </div>
+
+  <div class="filter-chips animate-up delay-2">
+    <div class="filter-chip active" onclick="setFilter('all',this)">All</div>
+    <div class="filter-chip" onclick="setFilter('open',this)">Open Now</div>
+    <div class="filter-chip" onclick="setFilter('express',this)">Express</div>
+    <div class="filter-chip" onclick="setFilter('drycl',this)">Dry Clean</div>
+    <div class="filter-chip" onclick="setFilter('eco',this)">Eco-Friendly</div>
+    <div class="filter-chip" onclick="setFilter('budget',this)">Budget</div>
+  </div>
+
+  <!-- Laundry cards -->
+  <div class="laundry-grid" id="laundryGrid"></div>
+</div>
+
+<script src="app.js"></script>
+<script>
+const user = Auth.requireRole('customer');
+if (user) initNavbar();
+
+let activeFilter = 'all';
+
+const laundryIcons = ['🫧','✨','🌊','🌿','💫','⚡'];
+
+function renderCards(data) {
+  const grid = document.getElementById('laundryGrid');
+  if (!data.length) {
+    grid.innerHTML = '<div style="color:var(--txt3);font-size:14px;padding:32px;text-align:center;grid-column:1/-1">No laundry services match your search.</div>';
+    return;
+  }
+  grid.innerHTML = data.map((l, i) => `
+    <div class="laundry-card" style="animation-delay:${i*0.06}s">
+      <div class="card-top">
+        <div class="card-icon-wrap" style="background:${l.color}22">${laundryIcons[i % laundryIcons.length]}</div>
+        <div class="card-status">
+          <div class="status-dot" style="background:${l.open?'var(--green)':'var(--txt3)'}"></div>
+          <span style="color:${l.open?'var(--green)':'var(--txt3)'}">${l.open?'Open Now':'Closed'}</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-name">${l.name}</div>
+        <div class="card-meta">
+          <span><i class="fa fa-map-marker-alt" style="color:${l.color}"></i> ${l.distance}</span>
+          <span><i class="fa fa-clock"></i> ~45 min pickup</span>
+        </div>
+        <div class="card-rating">
+          <div class="stars">${'★'.repeat(Math.floor(l.rating))}${'☆'.repeat(5-Math.floor(l.rating))}</div>
+          <div class="rating-num">${l.rating}</div>
+          <div class="rating-count">(${l.reviews} reviews)</div>
+        </div>
+        <div class="card-tags">
+          ${l.tags.map(t=>`<span class="tag">${t}</span>`).join('')}
+        </div>
+      </div>
+      <div class="card-footer">
+        <div>
+          <div class="card-price">${l.price} <span>per wash</span></div>
+        </div>
+        ${l.open
+          ? `<a href="booking.html?laundry=${l.id}" class="btn btn-primary btn-sm"><i class="fa fa-shopping-bag"></i> Book Pickup</a>`
+          : `<button class="btn btn-outline btn-sm" disabled style="opacity:0.5;cursor:not-allowed">Closed</button>`
+        }
+      </div>
+    </div>
+  `).join('');
+}
+
+function setFilter(f, el) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  filterCards();
+}
+
+function filterCards() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let data = [...DummyData.laundries];
+
+  if (activeFilter === 'open') data = data.filter(l => l.open);
+  else if (activeFilter === 'express') data = data.filter(l => l.tags.includes('Express'));
+  else if (activeFilter === 'drycl') data = data.filter(l => l.tags.includes('Dry Clean'));
+  else if (activeFilter === 'eco') data = data.filter(l => l.tags.includes('Eco-Friendly'));
+  else if (activeFilter === 'budget') data = data.filter(l => l.tags.includes('Budget'));
+
+  if (q) data = data.filter(l => l.name.toLowerCase().includes(q) || l.tags.some(t => t.toLowerCase().includes(q)));
+
+  const sort = document.getElementById('sortSelect').value;
+  if (sort === 'rating') data.sort((a,b) => b.rating - a.rating);
+  else if (sort === 'price') data.sort((a,b) => parseInt(a.price) - parseInt(b.price));
+
+  renderCards(data);
+}
+
+renderCards(DummyData.laundries);
+</script>
+</body>
+</html>

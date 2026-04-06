@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — Laundry Connect</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+.auth-scene {
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:20px;position:relative;z-index:1;
+}
+.auth-box {
+  width:100%;max-width:460px;
+  background:rgba(13,13,34,0.8);
+  border:1px solid var(--border2);
+  border-radius:var(--r-xl);
+  padding:44px 40px;
+  backdrop-filter:blur(24px);
+  animation:slide-up 0.5s ease;
+  box-shadow:0 24px 80px rgba(0,0,0,0.6),0 0 60px rgba(79,142,247,0.06);
+}
+.auth-logo {
+  text-align:center;margin-bottom:32px;
+}
+.auth-logo .logo-icon {
+  width:60px;height:60px;border-radius:18px;
+  background:var(--grad);
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;margin:0 auto 12px;
+  box-shadow:var(--glow-blue);
+}
+.auth-logo .logo-text {
+  font-size:22px;font-weight:800;letter-spacing:-0.5px;
+  background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.auth-logo .logo-sub { font-size:13px;color:var(--txt2);margin-top:2px; }
+.auth-title { font-size:24px;font-weight:800;letter-spacing:-0.5px;margin-bottom:6px; }
+.auth-sub { font-size:14px;color:var(--txt2);margin-bottom:28px; }
+.auth-divider { display:flex;align-items:center;gap:12px;margin:20px 0; }
+.auth-divider::before,.auth-divider::after { content:'';flex:1;height:1px;background:var(--border); }
+.auth-divider span { font-size:12px;color:var(--txt3);white-space:nowrap; }
+.auth-footer { text-align:center;margin-top:20px;font-size:14px;color:var(--txt2); }
+.auth-footer a { color:var(--blue);text-decoration:none;font-weight:600; }
+.auth-footer a:hover { text-decoration:underline; }
+.input-icon { position:relative; }
+.input-icon .form-input { padding-left:44px; }
+.input-icon i {
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--txt3);font-size:15px;transition:color 0.2s;
+}
+.input-icon .form-input:focus ~ i,
+.input-icon:focus-within i { color:var(--blue); }
+.pw-toggle {
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;color:var(--txt3);font-size:14px;
+  transition:color 0.2s;padding:0;
+}
+.pw-toggle:hover { color:var(--txt2); }
+.forgot-link { font-size:13px;color:var(--blue);text-decoration:none;float:right;margin-top:4px; }
+.forgot-link:hover { text-decoration:underline; }
+.corner-decoration {
+  position:fixed;z-index:0;pointer-events:none;
+}
+.corner-decoration.tl {
+  top:-80px;left:-80px;width:300px;height:300px;
+  background:radial-gradient(circle,rgba(79,142,247,0.18),transparent 70%);
+}
+.corner-decoration.br {
+  bottom:-80px;right:-80px;width:300px;height:300px;
+  background:radial-gradient(circle,rgba(139,92,246,0.18),transparent 70%);
+}
+</style>
+</head>
+<body>
+
+<div class="bg-scene">
+  <div class="bg-orb o1"></div>
+  <div class="bg-orb o2"></div>
+  <div class="bg-grid"></div>
+</div>
+<div class="corner-decoration tl"></div>
+<div class="corner-decoration br"></div>
+
+<div class="auth-scene">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="logo-icon">🫧</div>
+      <div class="logo-text">Laundry Connect</div>
+      <div class="logo-sub">Premium Laundry Platform</div>
+    </div>
+
+    <div class="auth-title">Welcome back</div>
+    <div class="auth-sub">Sign in to your account to continue.</div>
+
+    <!-- Role Selection -->
+    <div class="role-tabs" id="roleTabs">
+      <div class="role-tab active" data-role="customer" onclick="selectRole('customer',this)">
+        <span class="tab-icon">👤</span>Customer
+      </div>
+      <div class="role-tab" data-role="owner" onclick="selectRole('owner',this)">
+        <span class="tab-icon">🏪</span>Laundry Owner
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <div class="input-icon">
+        <input class="form-input" type="email" id="email" placeholder="you@example.com">
+        <i class="fa fa-envelope"></i>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" style="display:flex;justify-content:space-between">
+        Password
+        <a href="#" class="forgot-link" style="margin-top:0">Forgot password?</a>
+      </label>
+      <div class="input-icon" style="position:relative">
+        <input class="form-input" type="password" id="password" placeholder="Enter your password">
+        <i class="fa fa-lock"></i>
+        <button class="pw-toggle" onclick="togglePw()" id="pwToggle"><i class="fa fa-eye" id="pwIcon"></i></button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-full btn-lg btn-glow-pulse mt-8" onclick="doLogin()" id="loginBtn">
+      <i class="fa fa-sign-in-alt"></i> Sign In
+    </button>
+
+    <div class="auth-divider"><span>New to Laundry Connect?</span></div>
+
+    <a href="signup.html" class="btn btn-outline btn-full">
+      <i class="fa fa-user-plus"></i> Create Account
+    </a>
+
+    <div class="auth-footer mt-16" style="font-size:12px;color:var(--txt3)">
+      Demo: use any email/password — role selection determines your dashboard.
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+let selectedRole = 'customer';
+
+// Auto-redirect if already logged in
+if (Auth.isLoggedIn()) {
+  const u = Auth.getUser();
+  window.location.href = u.role === 'owner' ? 'owner.html' : 'customer.html';
+}
+
+function selectRole(role, el) {
+  selectedRole = role;
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function togglePw() {
+  const inp = document.getElementById('password');
+  const icon = document.getElementById('pwIcon');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    icon.className = 'fa fa-eye-slash';
+  } else {
+    inp.type = 'password';
+    icon.className = 'fa fa-eye';
+  }
+}
+
+function doLogin() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value.trim();
+
+  if (!email) { Toast.show('Please enter your email address.', 'error'); return; }
+  if (!password) { Toast.show('Please enter your password.', 'error'); return; }
+  if (!email.includes('@')) { Toast.show('Please enter a valid email address.', 'error'); return; }
+
+  Loader.show('Signing you in...');
+
+  setTimeout(() => {
+    Loader.hide();
+    const name = selectedRole === 'customer' ? 'Rahul Sharma' : 'SparkWash Pro';
+    Auth.login(name, email, selectedRole);
+    Toast.show(`Welcome back! Redirecting to your dashboard...`, 'success');
+    setTimeout(() => {
+      window.location.href = selectedRole === 'owner' ? 'owner.html' : 'customer.html';
+    }, 1000);
+  }, 1800);
+}
+
+// Enter key
+document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>

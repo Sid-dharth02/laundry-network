@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up — Laundry Connect</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+.auth-scene {
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:24px 20px;position:relative;z-index:1;
+}
+.auth-box {
+  width:100%;max-width:500px;
+  background:rgba(13,13,34,0.8);
+  border:1px solid var(--border2);
+  border-radius:var(--r-xl);
+  padding:44px 40px;
+  backdrop-filter:blur(24px);
+  animation:slide-up 0.5s ease;
+  box-shadow:0 24px 80px rgba(0,0,0,0.6),0 0 60px rgba(139,92,246,0.06);
+}
+.auth-logo {
+  text-align:center;margin-bottom:28px;
+}
+.auth-logo .logo-icon {
+  width:56px;height:56px;border-radius:16px;
+  background:var(--grad2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;margin:0 auto 10px;
+  box-shadow:var(--glow-pur);
+}
+.auth-logo .logo-text {
+  font-size:20px;font-weight:800;letter-spacing:-0.5px;
+  background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.auth-title { font-size:22px;font-weight:800;letter-spacing:-0.5px;margin-bottom:4px; }
+.auth-sub { font-size:14px;color:var(--txt2);margin-bottom:24px; }
+.input-icon { position:relative; }
+.input-icon .form-input { padding-left:44px; }
+.input-icon i { position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--txt3);font-size:15px;transition:color 0.2s; }
+.input-icon:focus-within i { color:var(--purple); }
+.input-icon .form-input:focus { border-color:var(--purple);box-shadow:0 0 0 3px rgba(139,92,246,0.12); }
+.pw-toggle {
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;color:var(--txt3);font-size:14px;padding:0;
+}
+.row-2 { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+@media(max-width:480px) { .row-2{grid-template-columns:1fr} .auth-box{padding:32px 24px} }
+.auth-footer { text-align:center;margin-top:20px;font-size:14px;color:var(--txt2); }
+.auth-footer a { color:var(--purple);text-decoration:none;font-weight:600; }
+.terms-note { font-size:11px;color:var(--txt3);text-align:center;margin-top:12px;line-height:1.5; }
+.strength-bar { height:3px;border-radius:2px;background:var(--border);margin-top:6px;overflow:hidden; }
+.strength-fill { height:100%;width:0%;border-radius:2px;transition:width 0.4s,background 0.4s; }
+.pw-hint { font-size:11px;color:var(--txt3);margin-top:4px; }
+.perk-row {
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;
+}
+.perk {
+  display:flex;align-items:center;gap:6px;
+  font-size:12px;color:var(--txt2);
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:999px;padding:5px 12px;
+}
+.perk i { color:var(--green);font-size:11px; }
+</style>
+</head>
+<body>
+
+<div class="bg-scene">
+  <div class="bg-orb o1" style="background:var(--purple)"></div>
+  <div class="bg-orb o2" style="background:var(--blue)"></div>
+  <div class="bg-grid"></div>
+</div>
+
+<div class="auth-scene">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="logo-icon">🫧</div>
+      <div class="logo-text">Laundry Connect</div>
+    </div>
+
+    <div class="auth-title">Create your account</div>
+    <div class="auth-sub">Join thousands of happy customers and laundry owners.</div>
+
+    <div class="perk-row">
+      <div class="perk"><i class="fa fa-check"></i> Free signup</div>
+      <div class="perk"><i class="fa fa-check"></i> No hidden fees</div>
+      <div class="perk"><i class="fa fa-check"></i> Instant access</div>
+    </div>
+
+    <!-- Role Selection -->
+    <div class="role-tabs" id="roleTabs">
+      <div class="role-tab active" data-role="customer" onclick="selectRole('customer',this)">
+        <span class="tab-icon">👤</span>Customer
+      </div>
+      <div class="role-tab" data-role="owner" onclick="selectRole('owner',this)">
+        <span class="tab-icon">🏪</span>Laundry Owner
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label class="form-label">First Name</label>
+        <div class="input-icon">
+          <input class="form-input" type="text" id="firstName" placeholder="Rahul">
+          <i class="fa fa-user"></i>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Last Name</label>
+        <div class="input-icon">
+          <input class="form-input" type="text" id="lastName" placeholder="Sharma">
+          <i class="fa fa-user"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <div class="input-icon">
+        <input class="form-input" type="email" id="email" placeholder="you@example.com">
+        <i class="fa fa-envelope"></i>
+      </div>
+    </div>
+
+    <div class="form-group" id="phoneGroup" style="display:none">
+      <label class="form-label">Business Phone <span style="color:var(--txt3)">(Owner only)</span></label>
+      <div class="input-icon">
+        <input class="form-input" type="tel" id="phone" placeholder="+91 98765 43210">
+        <i class="fa fa-phone"></i>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <div class="input-icon" style="position:relative">
+        <input class="form-input" type="password" id="password" placeholder="Create a strong password" oninput="checkStrength(this.value)">
+        <i class="fa fa-lock"></i>
+        <button class="pw-toggle" onclick="togglePw()"><i class="fa fa-eye" id="pwIcon"></i></button>
+      </div>
+      <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+      <div class="pw-hint" id="strengthHint">Enter a password to check strength</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Confirm Password</label>
+      <div class="input-icon" style="position:relative">
+        <input class="form-input" type="password" id="confirmPw" placeholder="Repeat your password">
+        <i class="fa fa-lock"></i>
+      </div>
+    </div>
+
+    <button class="btn btn-purple btn-full btn-lg mt-8" onclick="doSignup()" id="signupBtn" style="box-shadow:var(--glow-pur)">
+      <i class="fa fa-user-plus"></i> Create Account
+    </button>
+
+    <div class="terms-note">By signing up, you agree to our <a href="#" style="color:var(--purple)">Terms of Service</a> and <a href="#" style="color:var(--purple)">Privacy Policy</a>.</div>
+
+    <div class="auth-footer mt-16">
+      Already have an account? <a href="login.html">Sign in</a>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+let selectedRole = 'customer';
+
+if (Auth.isLoggedIn()) {
+  const u = Auth.getUser();
+  window.location.href = u.role === 'owner' ? 'owner.html' : 'customer.html';
+}
+
+function selectRole(role, el) {
+  selectedRole = role;
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('phoneGroup').style.display = role === 'owner' ? 'block' : 'none';
+}
+
+function togglePw() {
+  const inp = document.getElementById('password');
+  const icon = document.getElementById('pwIcon');
+  if (inp.type === 'password') { inp.type='text'; icon.className='fa fa-eye-slash'; }
+  else { inp.type='password'; icon.className='fa fa-eye'; }
+}
+
+function checkStrength(pw) {
+  const fill = document.getElementById('strengthFill');
+  const hint = document.getElementById('strengthHint');
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  const levels = [
+    { w:'0%', c:'', t:'Enter a password' },
+    { w:'25%', c:'var(--red)', t:'Weak — too short or simple' },
+    { w:'50%', c:'var(--amber)', t:'Fair — add numbers or symbols' },
+    { w:'75%', c:'var(--blue)', t:'Good — almost there!' },
+    { w:'100%', c:'var(--green)', t:'Strong password ✓' },
+  ];
+  const l = pw.length ? levels[Math.min(score+1,4)] : levels[0];
+  fill.style.width = l.w;
+  fill.style.background = l.c;
+  hint.textContent = l.t;
+  hint.style.color = l.c || 'var(--txt3)';
+}
+
+function doSignup() {
+  const first = document.getElementById('firstName').value.trim();
+  const last = document.getElementById('lastName').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const pw = document.getElementById('password').value;
+  const cpw = document.getElementById('confirmPw').value;
+
+  if (!first || !last) { Toast.show('Please enter your full name.', 'error'); return; }
+  if (!email || !email.includes('@')) { Toast.show('Please enter a valid email.', 'error'); return; }
+  if (pw.length < 6) { Toast.show('Password must be at least 6 characters.', 'error'); return; }
+  if (pw !== cpw) { Toast.show('Passwords do not match.', 'error'); return; }
+
+  Loader.show('Creating your account...');
+
+  setTimeout(() => {
+    Loader.hide();
+    Auth.login(`${first} ${last}`, email, selectedRole);
+    Toast.show('Account created successfully! Welcome to Laundry Connect!', 'success');
+    setTimeout(() => {
+      window.location.href = selectedRole === 'owner' ? 'owner.html' : 'customer.html';
+    }, 1000);
+  }, 2000);
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') doSignup(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Owner Dashboard — Laundry Connect</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* Header band */
+.owner-header {
+  background:linear-gradient(135deg,rgba(79,142,247,0.1),rgba(139,92,246,0.1));
+  border:1px solid rgba(79,142,247,0.15);
+  border-radius:var(--r-xl);padding:28px 32px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;
+  margin-bottom:28px;
+}
+.owner-info { display:flex;align-items:center;gap:16px; }
+.owner-avatar {
+  width:60px;height:60px;border-radius:18px;
+  background:var(--grad);
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;box-shadow:var(--glow-blue);
+}
+.owner-name { font-size:20px;font-weight:800;letter-spacing:-0.3px;margin-bottom:2px; }
+.owner-meta { font-size:13px;color:var(--txt2);display:flex;gap:12px;flex-wrap:wrap; }
+.owner-meta span { display:flex;align-items:center;gap:5px; }
+.toggle-status {
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:10px 16px;cursor:pointer;transition:all 0.2s;
+}
+.toggle-status.open { border-color:var(--green);background:rgba(16,185,129,0.1); }
+.status-toggle-dot { width:10px;height:10px;border-radius:50%;background:var(--txt3);transition:background 0.3s; }
+.toggle-status.open .status-toggle-dot { background:var(--green);box-shadow:0 0 8px rgba(16,185,129,0.5); }
+.toggle-status-label { font-size:13px;font-weight:700; }
+
+/* Tabs */
+.order-tabs { display:flex;gap:0;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;margin-bottom:20px; }
+.order-tab {
+  flex:1;padding:11px 16px;text-align:center;cursor:pointer;
+  font-size:13px;font-weight:600;color:var(--txt2);
+  background:var(--surface);transition:all 0.2s;border-right:1px solid var(--border);
+}
+.order-tab:last-child { border-right:none; }
+.order-tab:hover { color:var(--txt);background:var(--surface2); }
+.order-tab.active { color:var(--blue);background:rgba(79,142,247,0.12); }
+.tab-count {
+  display:inline-block;padding:1px 7px;border-radius:999px;font-size:10px;margin-left:6px;
+  background:rgba(79,142,247,0.2);color:var(--blue);font-weight:700;
+}
+
+/* Order cards */
+.orders-list { display:flex;flex-direction:column;gap:12px; }
+.order-card {
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  overflow:hidden;transition:all 0.25s;animation:slide-up 0.4s ease both;
+}
+.order-card:hover { border-color:var(--border2);box-shadow:0 8px 32px rgba(0,0,0,0.3); }
+.order-card-header {
+  padding:16px 20px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02);flex-wrap:wrap;gap:8px;
+}
+.order-id { font-family:var(--mono);font-size:13px;font-weight:600;color:var(--blue); }
+.order-card-body { padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:14px; }
+@media(max-width:600px) { .order-card-body{grid-template-columns:1fr} }
+.order-field { display:flex;flex-direction:column;gap:3px; }
+.order-field-key { font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--txt3); }
+.order-field-val { font-size:13px;font-weight:600;color:var(--txt); }
+.order-card-footer { padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end; }
+
+/* Status badge row */
+.status-flow { display:flex;gap:8px;align-items:center;flex-wrap:wrap; }
+.status-btn {
+  padding:6px 14px;border-radius:999px;font-size:11px;font-weight:700;
+  border:1px solid var(--border);background:var(--surface);color:var(--txt2);
+  cursor:pointer;transition:all 0.2s;
+}
+.status-btn:hover { border-color:var(--border2);color:var(--txt); }
+.status-btn.active-step { border-color:var(--blue);background:rgba(79,142,247,0.15);color:var(--blue); }
+
+/* Earnings card */
+.earnings-panel { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px; }
+@media(max-width:600px) { .earnings-panel{grid-template-columns:1fr} }
+.earnings-box {
+  background:linear-gradient(135deg,rgba(79,142,247,0.08),rgba(139,92,246,0.08));
+  border:1px solid rgba(79,142,247,0.15);border-radius:var(--r-lg);padding:20px;
+}
+.earnings-num {
+  font-size:28px;font-weight:800;letter-spacing:-1px;
+  background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.earnings-label { font-size:12px;color:var(--txt2);margin-top:4px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px; }
+
+/* Priority tag */
+.priority-high { color:var(--red); }
+.priority-med  { color:var(--amber); }
+.priority-low  { color:var(--green); }
+
+/* Empty state */
+.empty-state { text-align:center;padding:48px 24px;color:var(--txt3); }
+.empty-state .empty-icon { font-size:48px;margin-bottom:16px;opacity:0.5; }
+.empty-state h3 { font-size:18px;font-weight:700;margin-bottom:8px;color:var(--txt2); }
+</style>
+</head>
+<body>
+
+<div class="bg-scene">
+  <div class="bg-orb o1" style="background:var(--purple)"></div>
+  <div class="bg-orb o2" style="background:var(--blue)"></div>
+  <div class="bg-grid"></div>
+</div>
+
+<nav class="navbar" id="mainNav">
+  <a href="index.html" class="nav-brand"><span class="icon">🫧</span>Laundry Connect</a>
+  <div class="nav-links">
+    <a href="index.html" data-page="index.html">Home</a>
+    <a href="owner.html" data-page="owner.html" class="active">My Dashboard</a>
+    <a href="#" onclick="Auth.logout();return false;" style="color:var(--red)">Logout</a>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-user">
+      <div class="nav-avatar" id="navAvatar">S</div>
+      <span id="navUserName">SparkWash</span>
+    </div>
+    <button class="nav-hamburger" id="navBurger"><i class="fa fa-bars"></i></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="owner.html">My Dashboard</a>
+  <a href="#" onclick="Auth.logout();return false;" style="color:var(--red)">Logout</a>
+</div>
+
+<div class="page-wrap">
+  <!-- Owner header band -->
+  <div class="owner-header animate-up">
+    <div class="owner-info">
+      <div class="owner-avatar">🫧</div>
+      <div>
+        <div class="owner-name" id="ownerName">SparkWash Pro</div>
+        <div class="owner-meta">
+          <span><i class="fa fa-map-marker-alt" style="color:var(--blue)"></i> MG Road, Bengaluru</span>
+          <span><i class="fa fa-star" style="color:var(--amber)"></i> 4.9 (312 reviews)</span>
+          <span><i class="fa fa-clock" style="color:var(--green)"></i> Mon–Sat, 8AM–8PM</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <div class="toggle-status open" id="shopToggle" onclick="toggleShop()">
+        <div class="status-toggle-dot"></div>
+        <span class="toggle-status-label" id="shopStatus">Open for Orders</span>
+      </div>
+      <button class="btn btn-outline btn-sm"><i class="fa fa-cog"></i> Settings</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-grid animate-up delay-1">
+    <div class="stat-box">
+      <div class="stat-num" id="statPending">2</div>
+      <div class="stat-label">Pending</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="statActive">3</div>
+      <div class="stat-label">Active</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">₹4,280</div>
+      <div class="stat-label">Today's Revenue</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">98%</div>
+      <div class="stat-label">Acceptance Rate</div>
+    </div>
+  </div>
+
+  <!-- Earnings -->
+  <div class="earnings-panel animate-up delay-2">
+    <div class="earnings-box">
+      <div class="earnings-num">₹28,450</div>
+      <div class="earnings-label">This Month's Earnings</div>
+    </div>
+    <div class="earnings-box" style="background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(6,182,212,0.08));border-color:rgba(16,185,129,0.15)">
+      <div class="earnings-num" style="background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">147</div>
+      <div class="earnings-label">Orders This Month</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="order-tabs animate-up delay-2">
+    <div class="order-tab active" onclick="setTab('all',this)">All Orders <span class="tab-count" id="cntAll">6</span></div>
+    <div class="order-tab" onclick="setTab('pending',this)">Pending <span class="tab-count" id="cntPending">2</span></div>
+    <div class="order-tab" onclick="setTab('accepted',this)">Active <span class="tab-count" id="cntActive">2</span></div>
+    <div class="order-tab" onclick="setTab('delivered',this)">Delivered <span class="tab-count" id="cntDone">1</span></div>
+  </div>
+
+  <!-- Orders list -->
+  <div class="orders-list animate-up delay-3" id="ordersList"></div>
+</div>
+
+<script src="app.js"></script>
+<script>
+const user = Auth.requireRole('owner');
+if (user) { initNavbar(); if (user.name) document.getElementById('ownerName').textContent = user.name; }
+
+let currentTab = 'all';
+let orders = JSON.parse(JSON.stringify(DummyData.orders)); // clone
+
+let shopOpen = true;
+function toggleShop() {
+  shopOpen = !shopOpen;
+  const btn = document.getElementById('shopToggle');
+  const lbl = document.getElementById('shopStatus');
+  btn.classList.toggle('open', shopOpen);
+  lbl.textContent = shopOpen ? 'Open for Orders' : 'Closed';
+  Toast.show(shopOpen ? 'Your shop is now Open for orders!' : 'Your shop is now Closed.', shopOpen ? 'success' : 'info');
+}
+
+function setTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll('.order-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderOrders();
+}
+
+const statusColors = {
+  pending:'amber', accepted:'blue', picked:'pur', washing:'cyan', delivered:'green', rejected:'red'
+};
+const statusLabel = {
+  pending:'Pending', accepted:'Accepted', picked:'Picked Up', washing:'Washing', delivered:'Delivered', rejected:'Rejected'
+};
+const nextStatus = {
+  accepted:'picked', picked:'washing', washing:'delivered'
+};
+const nextLabel = {
+  accepted:'Mark Picked Up', picked:'Mark Washing', washing:'Mark Delivered'
+};
+
+function renderOrders() {
+  const filtered = currentTab === 'all'
+    ? orders
+    : currentTab === 'accepted'
+    ? orders.filter(o => ['accepted','picked','washing'].includes(o.status))
+    : orders.filter(o => o.status === currentTab);
+
+  const list = document.getElementById('ordersList');
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><h3>No orders here</h3><p>This section is empty right now.</p></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map((o, i) => {
+    const isPending = o.status === 'pending';
+    const hasNext = !!nextStatus[o.status];
+    const color = statusColors[o.status] || 'blue';
+
+    return `
+      <div class="order-card" style="animation-delay:${i*0.06}s" id="card-${o.id}">
+        <div class="order-card-header">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <span class="order-id">${o.id}</span>
+            <span class="badge badge-${color}">${statusLabel[o.status]}</span>
+            ${isPending ? '<span class="badge badge-red" style="animation:step-pulse 2s infinite">● New</span>' : ''}
+          </div>
+          <span style="font-size:12px;color:var(--txt3)"><i class="fa fa-clock"></i> ${o.time}</span>
+        </div>
+        <div class="order-card-body">
+          <div class="order-field">
+            <span class="order-field-key"><i class="fa fa-user"></i> Customer</span>
+            <span class="order-field-val">${o.customer}</span>
+          </div>
+          <div class="order-field">
+            <span class="order-field-key"><i class="fa fa-phone"></i> Phone</span>
+            <span class="order-field-val">${o.phone}</span>
+          </div>
+          <div class="order-field">
+            <span class="order-field-key"><i class="fa fa-map-marker-alt"></i> Address</span>
+            <span class="order-field-val">${o.address}</span>
+          </div>
+          <div class="order-field">
+            <span class="order-field-key"><i class="fa fa-tshirt"></i> Clothes</span>
+            <span class="order-field-val">${o.clothes}</span>
+          </div>
+          <div class="order-field">
+            <span class="order-field-key"><i class="fa fa-weight"></i> Weight</span>
+            <span class="order-field-val">${o.weight}</span>
+          </div>
+          <div class="order-field">
+            <span class="order-field-key"><i class="fa fa-rupee-sign"></i> Estimated</span>
+            <span class="order-field-val">₹${Math.round(parseInt(o.weight)*55)}</span>
+          </div>
+        </div>
+        <div class="order-card-footer">
+          ${isPending ? `
+            <button class="btn btn-success btn-sm" onclick="acceptOrder('${o.id}')"><i class="fa fa-check"></i> Accept</button>
+            <button class="btn btn-danger btn-sm" onclick="rejectOrder('${o.id}')"><i class="fa fa-times"></i> Reject</button>
+          ` : ''}
+          ${hasNext ? `
+            <button class="btn btn-primary btn-sm" onclick="advanceStatus('${o.id}')"><i class="fa fa-arrow-right"></i> ${nextLabel[o.status]}</button>
+          ` : ''}
+          ${o.status === 'delivered' ? '<span class="badge badge-green" style="font-size:12px;padding:6px 14px"><i class="fa fa-check-circle"></i> Completed</span>' : ''}
+          ${o.status === 'rejected' ? '<span class="badge badge-red" style="font-size:12px;padding:6px 14px">Order Rejected</span>' : ''}
+          <button class="btn btn-outline btn-sm" onclick="callCustomer('${o.customer}')"><i class="fa fa-phone"></i> Call</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  updateCounts();
+}
+
+function updateCounts() {
+  document.getElementById('cntAll').textContent     = orders.length;
+  document.getElementById('cntPending').textContent = orders.filter(o=>o.status==='pending').length;
+  document.getElementById('cntActive').textContent  = orders.filter(o=>['accepted','picked','washing'].includes(o.status)).length;
+  document.getElementById('cntDone').textContent    = orders.filter(o=>o.status==='delivered').length;
+  document.getElementById('statPending').textContent = orders.filter(o=>o.status==='pending').length;
+  document.getElementById('statActive').textContent  = orders.filter(o=>['accepted','picked','washing'].includes(o.status)).length;
+}
+
+function acceptOrder(id) {
+  const o = orders.find(x=>x.id===id);
+  if (o) { o.status = 'accepted'; renderOrders(); Toast.show(`Order ${id} accepted! Pickup scheduled.`, 'success'); }
+}
+
+function rejectOrder(id) {
+  const o = orders.find(x=>x.id===id);
+  if (o) { o.status = 'rejected'; renderOrders(); Toast.show(`Order ${id} rejected.`, 'error'); }
+}
+
+function advanceStatus(id) {
+  const o = orders.find(x=>x.id===id);
+  if (o && nextStatus[o.status]) {
+    const prev = o.status;
+    o.status = nextStatus[prev];
+    renderOrders();
+    const msgs = { picked:'Clothes picked up! Heading to your laundry.', washing:'Washing started!', delivered:'Order delivered! Customer notified.' };
+    Toast.show(msgs[o.status] || `Status updated to ${o.status}`, 'success');
+  }
+}
+
+function callCustomer(name) {
+  Toast.show(`Calling ${name}...`, 'info', 2000);
+}
+
+renderOrders();
+</script>
+</body>
+</html>
